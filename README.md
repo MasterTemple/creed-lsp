@@ -40,6 +40,12 @@ With [lazy.nvim](https://lazy.folke.io) (Neovim 0.11 or later, and [Rust](https:
 }
 ```
 
+## Scripture proofs
+
+With [logoxide.nvim](https://github.com/Logoxide/logoxide.nvim), its language server also attaches
+to works' buffers, so hovering a proof text shows it, and go to definition opens it in your Bible.
+The `attach` option names the servers (`{ 'logoxide' }`).
+
 ## How references are read
 
 Case and spaces don't matter: `WLC108`, `wlc 108`, and `Westminster Larger Catechism 108` are the

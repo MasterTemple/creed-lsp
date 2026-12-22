@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Tests the plugin in headless Neovim with a debug build of creed-lsp: the features, and (if
-# blink.cmp is installed; PLUGINS is the folder it's in) its completion menu, at the same time
+# Tests the plugin in headless Neovim with a debug build of creed-lsp, at the same time: the
+# features, its menu in blink.cmp (if it's in PLUGINS, lazy.nvim's folder by default), and Scripture
+# proofs with logoxide.nvim (if it's built in LOGOXIDE)
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 PLUGINS=${PLUGINS:-$HOME/.local/share/nvim/lazy}
+export LOGOXIDE=${LOGOXIDE:-$REPO/../../nvim-plugins/logoxide.nvim}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 cargo build -q --manifest-path "$REPO/Cargo.toml" --target-dir "$REPO/target"
@@ -28,6 +30,11 @@ if [[ -d "$PLUGINS/blink.cmp" ]]; then
   run blink & pids+=($!)
 else
   echo "skipped (blink): not found in $PLUGINS"
+fi
+if [[ -x "$LOGOXIDE/build/bin/logoxide-lsp" ]]; then
+  run logoxide & pids+=($!)
+else
+  echo "skipped (logoxide): not built in $LOGOXIDE"
 fi
 status=0
 for pid in "${pids[@]}"; do wait "$pid" || status=1; done

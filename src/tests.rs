@@ -470,3 +470,29 @@ fn searches_changed_files() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!((first, changed, none), ((3, 3), 3, true));
 }
+
+/// In a work's document, proofs are left to a Bible's language server, and definition has nowhere
+/// to go
+#[test]
+fn leaves_proofs_alone() {
+    let server = server(json!({}), "");
+    let text = server.whole_document("creed://wsc").unwrap();
+    let lines: Vec<&str> = text["text"].as_str().unwrap().lines().collect();
+    let ask = |line: usize| {
+        let mut params = at(line as u32, 2);
+        params["textDocument"]["uri"] = json!("creed://wsc");
+        params
+    };
+    let question = lines.iter().position(|l| l.starts_with("**1. ")).unwrap();
+    let proofs = question + 4;
+    assert!(
+        lines[proofs].starts_with("*1 Corinthians 10:31"),
+        "{}",
+        lines[proofs]
+    );
+    assert!(server.hover(request(ask(question))).is_some());
+    assert!(server.hover(request(ask(proofs))).is_none());
+    assert!(server.references(request(ask(question))).is_some());
+    assert!(server.references(request(ask(proofs))).is_none());
+    assert!(server.definition(request(ask(question))).is_none());
+}

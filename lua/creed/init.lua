@@ -72,6 +72,22 @@ local function request(method, params)
   return response.result ~= vim.NIL and response.result or nil
 end
 
+-- Attaches the `attach` option's servers to a work's buffer: the running client, else a new one
+-- if the server is enabled. One that isn't installed is skipped
+local function attach_others(buf)
+  for _, name in ipairs(config.options.attach) do
+    local running = vim.lsp.get_clients({ name = name })[1]
+    if running then
+      vim.lsp.buf_attach_client(buf, running.id)
+    elseif vim.lsp.is_enabled(name) and vim.lsp.config[name] then
+      local options = vim.deepcopy(vim.lsp.config[name])
+      -- The buffer isn't in a folder
+      options.root_dir = vim.fs.root(vim.fn.getcwd(), options.root_markers or {}) or vim.fn.getcwd()
+      vim.lsp.start(options, { bufnr = buf })
+    end
+  end
+end
+
 -- Fills a `creed://` buffer with its work's text (BufReadCmd)
 function M.load(buf, uri)
   local document = request('creed/document', { uri = uri })
@@ -86,6 +102,7 @@ function M.load(buf, uri)
   if document then
     vim.b[buf].creed_title = document.title
     vim.lsp.buf_attach_client(buf, client().id)
+    attach_others(buf)
   end
 end
 

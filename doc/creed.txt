@@ -22,6 +22,8 @@ SETUP                                                           *creed-setup*
       -- The folder go to references searches
       root_markers = { '.git', '.obsidian' },
     },
+    -- Servers to attach to works' buffers (see |creed-proofs|)
+    attach = { 'logoxide' },
     -- The path to creed-lsp; nil uses the plugin's build, then your PATH
     cmd = nil,
     -- Build creed-lsp when it can't be found (needs Rust)
@@ -118,5 +120,11 @@ WORKS' BUFFERS                                                  *creed-buffers*
 Go to definition opens a work as `creed://lbcf1689`, a read-only Markdown
 buffer. On a paragraph or question there, hover shows its proofs and relations,
 and go to references lists the references to it in your notes. CTRL-O goes back.
+
+                                                                *creed-proofs*
+With logoxide.nvim, its language server is attached too, so a paragraph's
+Scripture proofs have hover, go to definition, and go to references like the
+Bible references in your notes (creed-lsp leaves those lines to it). `attach`
+names the servers to attach, as |vim.lsp.config()| does; `{}` is for none.
 
  vim:tw=78:ts=8:ft=help:norl:

@@ -188,7 +188,11 @@ impl Server {
 
     fn target(&self, uri: &Uri, position: Position) -> Option<Target> {
         if let Some(work) = self.work_at(uri.as_str()) {
-            let loc = self.document(self.work(work)).at(position.line);
+            let document = self.document(self.work(work));
+            if document.is_proofs(position.line) {
+                return None;
+            }
+            let loc = document.at(position.line);
             return Some(Target {
                 work,
                 segments: loc.map(Segment::from).into_iter().collect(),
@@ -445,6 +449,10 @@ impl Server {
     pub fn definition(&self, params: GotoDefinitionParams) -> Option<Location> {
         let at = params.text_document_position_params;
         let target = self.target(&at.text_document.uri, at.position)?;
+        // Already there
+        if target.in_document {
+            return None;
+        }
         let first = target.segments.first().map(|s| s.start);
         self.location(target.work, first)
     }

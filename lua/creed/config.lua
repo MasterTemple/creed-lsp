@@ -15,6 +15,9 @@ M.defaults = {
     -- The folder go to references searches
     root_markers = { '.git', '.obsidian' },
   },
+  -- Other language servers to attach to works' buffers, by their vim.lsp.config names: a Bible's,
+  -- for the Scripture proofs (Neovim attaches servers only to files by itself)
+  attach = { 'logoxide' },
   -- The path to creed-lsp; nil uses the plugin's own build, then your PATH
   cmd = nil,
   -- Build creed-lsp when setup can't find it (needs Rust)

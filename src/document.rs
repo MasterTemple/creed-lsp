@@ -1,6 +1,6 @@
 //! A whole work as a Markdown document (`creed://lbcf1689`), which go to definition opens
 
-use std::str::FromStr;
+use std::{ops::Range, str::FromStr};
 
 use lsp_types::Uri;
 
@@ -12,6 +12,8 @@ pub struct Document {
     pub text: String,
     /// The place each line is about
     lines: Vec<Option<Loc>>,
+    /// The lines that are Scripture proofs
+    proofs: Vec<Range<usize>>,
 }
 
 struct Writer {
@@ -77,6 +79,7 @@ impl Document {
         let document = Self {
             text: String::new(),
             lines: vec![],
+            proofs: vec![],
         };
         let mut writer = Writer { document, width };
         let year = work.year.map(|y| format!(" ({y})")).unwrap_or_default();
@@ -121,7 +124,10 @@ impl Document {
             if with_proofs && !unit.proofs.is_empty() {
                 // Between proofs, so each stays whole for whatever reads Bible references
                 let proofs = format!("*{}*", proofs(&unit.proofs));
+                let start = writer.document.lines.len();
                 writer.wrap(proofs.split("; "), "; ", loc);
+                let end = writer.document.lines.len();
+                writer.document.proofs.push(start..end);
                 writer.line("", loc);
             }
         }
@@ -134,6 +140,13 @@ impl Document {
     /// The place a line is about
     pub fn at(&self, line: u32) -> Option<Loc> {
         self.lines.get(line as usize).copied().flatten()
+    }
+
+    /// Whether a line is Scripture proofs, which are for a Bible's language server to answer about
+    pub fn is_proofs(&self, line: u32) -> bool {
+        self.proofs
+            .iter()
+            .any(|lines| lines.contains(&(line as usize)))
     }
 
     /// The line a place starts on (the first, for the whole work)
