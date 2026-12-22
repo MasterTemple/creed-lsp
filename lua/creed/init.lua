@@ -167,6 +167,24 @@ function M.complete(lead, line, pos)
   return candidates
 end
 
+-- Opens blink.cmp's menu here. It can't until it has closed the one a work was chosen from, and an
+-- event from the text just completed can close the new one, so this looks again a few times,
+-- unless something more is typed
+local function show_blink(blink)
+  local function place()
+    return { vim.api.nvim_get_current_buf(), vim.b.changedtick, vim.api.nvim_win_get_cursor(0) }
+  end
+  local start = place()
+  for _, delay in ipairs({ 0, 40, 120, 300 }) do
+    vim.defer_fn(function()
+      local is_here = vim.api.nvim_get_mode().mode:find('^i') and vim.deep_equal(place(), start)
+      if is_here and not blink.is_visible() then
+        blink.show()
+      end
+    end, delay)
+  end
+end
+
 -- Opens the completion menu again after a work is completed, for its chapters or questions
 -- (blink.cmp and nvim-cmp don't after a space)
 local function suggest()
@@ -176,7 +194,7 @@ local function suggest()
     end
     local has_blink, blink = pcall(require, 'blink.cmp')
     if has_blink then
-      return blink.show()
+      return show_blink(blink)
     end
     local has_cmp, cmp = pcall(require, 'cmp')
     if has_cmp then
