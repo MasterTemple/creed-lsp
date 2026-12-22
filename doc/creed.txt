@@ -1,0 +1,122 @@
+*creed.txt*  References to creeds, confessions, and catechisms
+
+                                                                *creed*
+Completion, hover, diagnostics, go to definition, and go to references for
+references like `2LCF 1.1` and `WLC 108`, by the language server creed-lsp. The
+texts are symbolics.dev's.
+
+==============================================================================
+SETUP                                                           *creed-setup*
+
+>lua
+  require('creed').setup({
+    -- What to call works, by their symbolics.dev ids (see |creed-ids|)
+    ids = {},
+    -- WCF, 2LCF, WLC, ... mean the texts in modern spelling
+    modernized = false,
+    -- creed-lsp's other settings (see |creed-settings|)
+    settings = {},
+    lsp = {
+      enabled = true,
+      filetypes = { 'markdown', 'text', 'typst' },
+      -- The folder go to references searches
+      root_markers = { '.git', '.obsidian' },
+    },
+    -- The path to creed-lsp; nil uses the plugin's build, then your PATH
+    cmd = nil,
+    -- Build creed-lsp when it can't be found (needs Rust)
+    auto_build = true,
+  })
+<
+                                                                *creed-ids*
+Each key of `ids` is a work's id on symbolics.dev, and its value is:
+
+- a name: how the work is written in completions, hovers, and so on
+- a list of names: the first is how it's written, the others are recognized too
+- `false`: the work is left out
+
+The work's usual names still work, unless you give one to another work: >lua
+
+  ids = {
+    lbcf1689 = { '1689', '2LCF' }, -- 1689 1.1
+    bc1695 = 'BC',                 -- not the Belgic Confession
+    lbcf1677 = false,
+  }
+<
+Case, spaces, hyphens, and apostrophes don't matter in names. `:CreedRead` lists
+the works.
+
+==============================================================================
+SETTINGS                                                        *creed-settings*
+
+These go in `settings` (another editor's initialization options, with `ids` and
+`modernized` beside them). The defaults: >lua
+
+  settings = {
+    -- How references are written: 2LCF 1.1-3,5; 2.1
+    format = {
+      work = ' ',       -- after the work's name
+      paragraph = '.',  -- between a chapter and a paragraph
+      range = '-',
+      list = ',',       -- before another paragraph or question
+      chapter = '; ',   -- before another chapter
+    },
+    -- What a hover shows, in order
+    hover = { 'text', 'proofs', 'related', 'link' },
+    -- How many characters of a text it shows (0 for all)
+    ['hover-max'] = 4000,
+    -- The diagnostic on each reference: 'info', 'hint', or 'never'. References
+    -- that don't exist always have a warning
+    ['reference-diagnostics'] = 'hint',
+    -- After each reference: 'title' (its chapter's title, or its question),
+    -- 'changed' (how `format` writes it, where that differs), or 'never'
+    ['inlay-hints'] = 'never',
+    -- Code actions that write a reference's text (see |creed-templates|)
+    templates = {
+      quote = {
+        display = '{text}\n— {reference}',
+        ['line-prefix'] = '> ',
+        action = 'insert',
+      },
+    },
+    -- List each paragraph's proofs in a work's buffer
+    ['document-proofs'] = true,
+    -- Break a work's lines at this many characters (0 for no limit)
+    ['document-width'] = 80,
+    -- The files go to references searches ({} for every text file)
+    extensions = { 'md', 'markdown', 'txt', 'typ', 'tex', 'org', 'rst', 'adoc' },
+  }
+<
+                                                                *creed-templates*
+`display` can have `{text}`, `{reference}` (WLC 108), `{work}` (its title), and
+`{url}` (its page on symbolics.dev). `action` is where it's written:
+
+- `'insert'`: on the lines below ("Insert quote")
+- `'replace-line'`: in place of the reference's line
+- `'replace'`: in place of the reference
+
+Yours replace the default one.
+
+==============================================================================
+COMMANDS                                                        *creed-commands*
+
+                                                                *:CreedRead*
+:CreedRead [reference]  Opens a work at a reference, like `wlc108` or `nicene
+                        creed`, or one you choose from a list. Takes modifiers:
+                        `:vertical CreedRead wcf 1`.
+                                                                *:CreedGrep*
+:CreedGrep {words}      Lists the paragraphs and questions with all the words
+                        in the |quickfix| list, ignoring case. `"a phrase"` is
+                        kept together. A work first searches only it:
+                        `:CreedGrep wsc effectual calling`.
+                                                                *:CreedBuild*
+:CreedBuild             Builds creed-lsp with Cargo, and starts it.
+
+==============================================================================
+WORKS' BUFFERS                                                  *creed-buffers*
+
+Go to definition opens a work as `creed://lbcf1689`, a read-only Markdown
+buffer. On a paragraph or question there, hover shows its proofs and relations,
+and go to references lists the references to it in your notes. CTRL-O goes back.
+
+ vim:tw=78:ts=8:ft=help:norl:

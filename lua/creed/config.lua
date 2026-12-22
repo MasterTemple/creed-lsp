@@ -1,0 +1,39 @@
+-- The plugin's options and their defaults (see :help creed-setup)
+local M = {}
+
+M.defaults = {
+  -- What to call works, by their symbolics.dev ids: a name, several (the first is how it's
+  -- written, the others are recognized too), or false to leave the work out
+  ids = {},
+  -- `WCF`, `WLC`, ... mean the texts in modern spelling, for works that have both
+  modernized = false,
+  -- creed-lsp's other settings (see :help creed-settings)
+  settings = {},
+  lsp = {
+    enabled = true,
+    filetypes = { 'markdown', 'text', 'typst' },
+    -- The folder go to references searches
+    root_markers = { '.git', '.obsidian' },
+  },
+  -- The path to creed-lsp; nil uses the plugin's own build, then your PATH
+  cmd = nil,
+  -- Build creed-lsp when setup can't find it (needs Rust)
+  auto_build = true,
+}
+
+M.options = vim.deepcopy(M.defaults)
+
+function M.set(opts)
+  M.options = vim.tbl_deep_extend('force', vim.deepcopy(M.defaults), opts or {})
+end
+
+-- What creed-lsp is sent
+function M.lsp_settings()
+  return vim.tbl_extend('force', {
+    ids = M.options.ids,
+    modernized = M.options.modernized,
+    ['suggest-command'] = 'creed.suggest',
+  }, M.options.settings)
+end
+
+return M

@@ -1,0 +1,20 @@
+[package]
+name = "creed-lsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "CC0-1.0"
+description = "A language server for creeds, confessions, and catechisms: completion, hover, diagnostics, go to definition, and references"
+keywords = ["creed", "confession", "catechism", "lsp", "language-server"]
+categories = ["development-tools", "text-editors"]
+exclude = ["lua", "plugin", "doc", "tests/nvim"]
+
+[dependencies]
+ignore = "0.4.23"
+lsp-server = "0.10.0"
+lsp-types = "0.97.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
