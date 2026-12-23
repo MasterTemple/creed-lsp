@@ -59,6 +59,8 @@ pub struct Names {
     /// How each work is written (`2LCF`), by index
     display: Vec<String>,
     enabled: Vec<bool>,
+    /// Whether completion offers each work
+    suggested: Vec<bool>,
 }
 
 /// A name's letters and digits, in lowercase: `2 LCF` and `2lcf` are the same
@@ -85,16 +87,19 @@ impl Names {
     Every name of every work. A name goes to the first work that has it: the `ids` setting's names
     come first, then symbolics.dev's ids, abbreviations, titles, and other names. A modernized
     text has the same names as the original, which gets them unless `modernized` is set
+    - With `only_custom`, completion suggests only the works in `custom`
     - Gives the ids in `custom` that no work has, too
     */
     pub fn new(
         library: &Library,
         custom: &BTreeMap<String, CustomNames>,
+        only_custom: bool,
         modernized: bool,
     ) -> (Self, Vec<String>) {
         let works = &library.works;
         let mut names = Self {
             enabled: vec![true; works.len()],
+            suggested: vec![!only_custom; works.len()],
             display: vec![String::new(); works.len()],
             ..Self::default()
         };
@@ -105,6 +110,7 @@ impl Names {
                 unknown.push(id.clone());
                 continue;
             };
+            names.suggested[work] = true;
             let list = match value {
                 CustomNames::One(name) => std::slice::from_ref(name),
                 CustomNames::Many(list) => list.as_slice(),
@@ -218,6 +224,11 @@ impl Names {
         self.enabled[work]
     }
 
+    /// Whether completion offers the work (the `only-ids` setting)
+    pub fn is_suggested(&self, work: usize) -> bool {
+        self.enabled[work] && self.suggested[work]
+    }
+
     /// The longest name that starts at `start` in a line, where a word must start
     pub fn match_at(&self, line: &str, start: usize) -> Option<NameMatch> {
         let first = line[start..].chars().next()?;
@@ -240,10 +251,10 @@ impl Names {
             .max_by_key(|m| m.end)
     }
 
-    /// The works with a name that starts with `typed`, those with the shortest such name first
+    /// The works to suggest with a name that starts with `typed`, those with the shortest such name first
     pub fn starting_with(&self, typed: &str) -> Vec<usize> {
         let mut found: Vec<(usize, usize)> = (self.names.iter())
-            .filter(|name| name.starts_with(typed))
+            .filter(|name| self.is_suggested(name.work) && name.starts_with(typed))
             .map(|name| (name.key.len(), name.work))
             .collect();
         found.sort();

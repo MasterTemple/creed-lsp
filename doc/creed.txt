@@ -12,6 +12,8 @@ SETUP                                                           *creed-setup*
   require('creed').setup({
     -- What to call works, by their symbolics.dev ids (see |creed-ids|)
     ids = {},
+    -- Suggest only the works in `ids` (see |creed-only-ids|)
+    only_ids = false,
     -- WCF, 2LCF, WLC, ... mean the texts in modern spelling
     modernized = false,
     -- creed-lsp's other settings (see |creed-settings|)
@@ -35,6 +37,7 @@ Each key of `ids` is a work's id on symbolics.dev, and its value is:
 
 - a name: how the work is written in completions, hovers, and so on
 - a list of names: the first is how it's written, the others are recognized too
+- `true`: the work keeps its usual name (for |creed-only-ids|)
 - `false`: the work is left out
 
 The work's usual names still work, unless you give one to another work: >lua
@@ -48,11 +51,24 @@ The work's usual names still work, unless you give one to another work: >lua
 Case, spaces, hyphens, and apostrophes don't matter in names. `:CreedRead` lists
 the works.
 
+                                                                *creed-only-ids*
+With `only_ids = true`, completion suggests only the works in `ids`: >lua
+
+  ids = {
+    lbcf1689 = '2LCF',
+    wsc = true,
+  },
+  only_ids = true,
+<
+References to other works still have hover, diagnostics, and so on; `false` in
+`ids` leaves a work out of those too. An original and its modern spelling are
+two works (`wsc` and `wsc-modernized`), so list the one you use.
+
 ==============================================================================
 SETTINGS                                                        *creed-settings*
 
-These go in `settings` (another editor's initialization options, with `ids` and
-`modernized` beside them). The defaults: >lua
+These go in `settings` (another editor's initialization options, with `ids`,
+`only-ids`, and `modernized` beside them). The defaults: >lua
 
   settings = {
     -- How references are written: 2LCF 1.1-3,5; 2.1

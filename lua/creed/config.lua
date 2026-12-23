@@ -5,6 +5,8 @@ M.defaults = {
   -- What to call works, by their symbolics.dev ids: a name, several (the first is how it's
   -- written, the others are recognized too), or false to leave the work out
   ids = {},
+  -- Completion suggests only the works in `ids` (`wsc = true` adds one without renaming it)
+  only_ids = false,
   -- `WCF`, `WLC`, ... mean the texts in modern spelling, for works that have both
   modernized = false,
   -- creed-lsp's other settings (see :help creed-settings)
@@ -34,6 +36,7 @@ end
 function M.lsp_settings()
   return vim.tbl_extend('force', {
     ids = M.options.ids,
+    ['only-ids'] = M.options.only_ids,
     modernized = M.options.modernized,
     ['suggest-command'] = 'creed.suggest',
   }, M.options.settings)

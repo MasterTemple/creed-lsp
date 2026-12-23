@@ -13,6 +13,8 @@ use crate::{names::CustomNames, reference::Format};
 pub struct Settings {
     /// What to call works, by their symbolics.dev ids: `{ "lbcf1689": "2LCF" }`
     pub ids: BTreeMap<String, CustomNames>,
+    /// Completion suggests only the works in `ids`; the others are still read
+    pub only_ids: bool,
     /// Names that an original and its modernized text share (`WCF`) mean the modernized one
     pub modernized: bool,
     pub format: Format,
@@ -113,6 +115,7 @@ impl Default for Settings {
         };
         Self {
             ids: BTreeMap::new(),
+            only_ids: false,
             modernized: false,
             format: Format::default(),
             hover: vec![

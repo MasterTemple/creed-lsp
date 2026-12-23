@@ -85,7 +85,12 @@ fn markdown(value: String) -> MarkupContent {
 impl Server {
     pub fn new(library: &'static Library, roots: Vec<PathBuf>) -> Self {
         let settings = Settings::default();
-        let (names, _) = Names::new(library, &settings.ids, settings.modernized);
+        let (names, _) = Names::new(
+            library,
+            &settings.ids,
+            settings.only_ids,
+            settings.modernized,
+        );
         Self {
             library,
             names: Arc::new(names),
@@ -100,7 +105,12 @@ impl Server {
     /// are only warned about
     pub fn configure(&mut self, value: Value) -> Result<(), String> {
         let settings = Settings::read(value)?;
-        let (names, unknown) = Names::new(self.library, &settings.ids, settings.modernized);
+        let (names, unknown) = Names::new(
+            self.library,
+            &settings.ids,
+            settings.only_ids,
+            settings.modernized,
+        );
         self.names = Arc::new(names);
         self.settings = settings;
         self.cache = Arc::default();

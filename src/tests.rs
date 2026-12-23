@@ -11,7 +11,7 @@ use crate::{
 
 fn names(custom: serde_json::Value, modernized: bool) -> Names {
     let custom: BTreeMap<String, CustomNames> = serde_json::from_value(custom).unwrap();
-    let (names, unknown) = Names::new(&LIBRARY, &custom, modernized);
+    let (names, unknown) = Names::new(&LIBRARY, &custom, false, modernized);
     assert!(unknown.is_empty(), "{unknown:?}");
     names
 }
@@ -178,6 +178,46 @@ fn completes_works() {
             && labels("this or ").is_empty()
             && labels("a").is_empty()
             && labels("WLC 108 and then").is_empty()
+    );
+}
+
+/// With `only-ids`, only the works in `ids` are suggested, but the others are still read
+#[test]
+fn completes_only_ids() {
+    let ids = json!({ "lbcf1689": "2LCF", "wsc": true, "wcf1646": "West", "wlc": false, "wlc-modernized": false });
+    let only = server(json!({ "ids": ids, "only-ids": true }), "HC 1, WLC 1");
+    let labels = |text| only.complete_text(text);
+    assert_eq!(labels("2l"), ["2LCF"]);
+    assert_eq!(labels("west")[..2], ["West 1", "West 2"]);
+    assert_eq!(labels("2LCF 2."), ["2LCF 2.1", "2LCF 2.2", "2LCF 2.3"]);
+    assert_eq!(
+        labels("WSC 10"),
+        [
+            "WSC 10", "WSC 100", "WSC 101", "WSC 102", "WSC 103", "WSC 104", "WSC 105", "WSC 106",
+            "WSC 107"
+        ]
+    );
+    for text in ["heid", "HC 1", "WLC", "WLC 1", "WCF 1788 1", "WSC (mod"] {
+        assert!(labels(text).is_empty(), "{text}: {:?}", labels(text));
+    }
+    // After a work that isn't suggested, one that is
+    assert_eq!(labels("HC 1, 2LCF 2.")[0], "2LCF 2.1");
+    // The Heidelberg is still read; the WLC is left out
+    let messages: Vec<String> = (only
+        .diagnostics(&"file:///a.md".parse().unwrap())
+        .into_iter())
+    .map(|d| d.message)
+    .collect();
+    assert_eq!(messages.len(), 1);
+    assert!(messages[0].starts_with("HC 1: "), "{messages:?}");
+    // Without it, `ids` only names works
+    let all = server(json!({ "ids": { "lbcf1689": "2LCF" } }), "");
+    assert_eq!(all.complete_text("heid")[0], "HC");
+    // Nothing in `ids`, nothing suggested
+    assert!(
+        server(json!({ "only-ids": true }), "")
+            .complete_text("2l")
+            .is_empty()
     );
 }
 

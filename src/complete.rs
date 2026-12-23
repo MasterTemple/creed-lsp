@@ -136,10 +136,19 @@ enum After {
 }
 
 fn places(library: &Library, names: &Names, format: &Format, line: &str) -> Vec<Completion> {
+    // The end of the last name that isn't suggested, whose words aren't other works' names
+    let mut skipped = 0;
     for start in word_starts(line) {
+        if start < skipped {
+            continue;
+        }
         let Some(name) = names.match_at(line, start) else {
             continue;
         };
+        if !names.is_suggested(name.work) {
+            skipped = name.end;
+            continue;
+        }
         let work = &library.works[name.work];
         let tail = &line[name.end..];
         // `the apostles ` offers nothing, but `AC ` (written as completing it writes it) does

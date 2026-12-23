@@ -57,6 +57,15 @@ t.run(function()
   vim.cmd('cfirst')
   eq('CreedGrep opens', vim.api.nvim_buf_get_name(0), 'creed://wsc')
 
+  -- `only_ids` reaches the server: only the works in `ids` are suggested
+  local config = require('creed.config')
+  eq('every work', vim.fn.getcompletion('CreedRead heid', 'cmdline'), { 'HC' })
+  config.options.only_ids = true
+  local client = vim.lsp.get_clients({ name = 'creed' })[1]
+  client:notify('workspace/didChangeConfiguration', { settings = { creed = config.lsp_settings() } })
+  eq('only ids', vim.fn.getcompletion('CreedRead heid', 'cmdline'), {})
+  eq('an id', vim.fn.getcompletion('CreedRead lon', 'cmdline'), { 'LBC' })
+
   -- Without a server running yet, a command starts one
   vim.lsp.enable('creed', false)
   for _, client in ipairs(vim.lsp.get_clients({ name = 'creed' })) do client:stop(true) end
